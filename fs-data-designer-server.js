@@ -345,8 +345,8 @@ app.post('/api/logout', (req, res) => {
     });
 });
 
-app.listen(PORT, () => {
-    console.log('\x1b[32m%s\x1b[0m', `✅ FS Data Designer server running on http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+    console.log('\x1b[32m%s\x1b[0m', `✅ FS Data Designer server running on port ${PORT}`);
     console.log('📝 Connected App Configuration:');
     console.log(`   Client ID: ${SF_CLIENT_ID.substring(0, 20)}...`);
     console.log(`   Redirect URI: ${SF_REDIRECT_URI}`);
