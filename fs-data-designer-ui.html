@@ -2033,7 +2033,7 @@
                 addBotMessage('Checking authentication status...');
                 showTypingIndicator();
 
-                const statusRes = await fetch('http://localhost:3000/api/auth-status', {
+                const statusRes = await fetch('/api/auth-status', {
                     credentials: 'include'
                 });
                 const statusData = await statusRes.json();
@@ -2047,7 +2047,7 @@
                     addBotMessage('⏳ Please log in and authorize access in the popup window...');
 
                     // Initiate OAuth flow
-                    const authRes = await fetch('http://localhost:3000/api/initiate-auth', {
+                    const authRes = await fetch('/api/initiate-auth', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         credentials: 'include',
@@ -2100,7 +2100,7 @@
                 addBotMessage(`Creating ${workTypesData.length} work types...`);
                 showTypingIndicator();
 
-                const createRes = await fetch('http://localhost:3000/api/create-worktypes', {
+                const createRes = await fetch('/api/create-worktypes', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
