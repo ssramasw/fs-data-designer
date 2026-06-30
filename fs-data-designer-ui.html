@@ -1,0 +1,2164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Field Service Setup - Define Your Services</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Salesforce Sans', 'Segoe UI', Roboto, Arial, sans-serif;
+            background: #f3f3f3;
+            color: #3e3e3c;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Left Sidebar */
+        .left-sidebar {
+            width: 240px;
+            background: white;
+            border-right: 1px solid #dddbda;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 24px;
+        }
+
+        .logo svg {
+            fill: #0176d3;
+        }
+
+        .setup-section {
+            margin-bottom: 24px;
+        }
+
+        .section-header {
+            font-size: 11px;
+            color: #706e6b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .setup-step {
+            margin-bottom: 8px;
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .step-header:hover {
+            background: #f3f3f3;
+        }
+
+        .step-header.active {
+            background: #e8f4fd;
+            border-left: 3px solid #0176d3;
+            padding-left: 9px;
+        }
+
+        .step-icon {
+            width: 16px;
+            height: 16px;
+            margin-right: 8px;
+            color: #706e6b;
+        }
+
+        .step-title {
+            flex: 1;
+            font-size: 13px;
+            font-weight: 400;
+        }
+
+        .step-header.active .step-title {
+            font-weight: 600;
+            color: #0176d3;
+        }
+
+        .step-children {
+            margin-left: 24px;
+            margin-top: 4px;
+        }
+
+        .step-child {
+            display: flex;
+            align-items: center;
+            padding: 6px 12px;
+            font-size: 13px;
+            color: #3e3e3c;
+        }
+
+        .step-child.completed::before {
+            content: '✓';
+            color: #04844b;
+            margin-right: 8px;
+            font-weight: bold;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: white;
+            margin: 0 1px;
+        }
+
+        .content-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid #dddbda;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .content-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #3e3e3c;
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .message {
+            margin-bottom: 24px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .bot-avatar {
+            background: #032d60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .user-avatar {
+            background: #0176d3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: white;
+        }
+
+        .message-content {
+            flex: 1;
+            max-width: 70%;
+        }
+
+        .message.user .message-content {
+            background: #e8f4fd;
+            padding: 12px 16px;
+            border-radius: 16px 16px 0 16px;
+        }
+
+        .message.bot .message-content {
+            background: #f3f3f3;
+            padding: 12px 16px;
+            border-radius: 16px 16px 16px 0;
+        }
+
+        .message-text {
+            color: #3e3e3c;
+            line-height: 1.5;
+        }
+
+        .sources-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #04844b;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .data-table {
+            margin-top: 16px;
+            background: white;
+            border: 1px solid #dddbda;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .table-header {
+            background: #fafaf9;
+            border-bottom: 1px solid #dddbda;
+            padding: 12px 16px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px 16px;
+            border-bottom: 1px solid #dddbda;
+        }
+
+        th {
+            background: #fafaf9;
+            font-weight: 600;
+            font-size: 12px;
+            color: #706e6b;
+            text-transform: uppercase;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .btn-primary {
+            background: #0176d3;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 16px;
+        }
+
+        .btn-primary:hover {
+            background: #014486;
+        }
+
+        .btn-primary:disabled {
+            background: #dddbda;
+            cursor: not-allowed;
+        }
+
+        .input-area {
+            padding: 16px 24px;
+            border-top: 1px solid #dddbda;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .user-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #dddbda;
+            border-radius: 24px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .user-input:focus {
+            border-color: #0176d3;
+            box-shadow: 0 0 0 3px rgba(1, 118, 211, 0.1);
+        }
+
+        .send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #0176d3;
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .send-btn:hover {
+            background: #014486;
+        }
+
+        .send-btn:disabled {
+            background: #dddbda;
+            cursor: not-allowed;
+        }
+
+        /* Right Sidebar */
+        .right-sidebar {
+            width: 300px;
+            background: white;
+            border-left: 1px solid #dddbda;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .sidebar-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .activity-section {
+            margin-bottom: 24px;
+        }
+
+        .activity-item {
+            padding: 12px;
+            background: #f3f3f3;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            position: relative;
+        }
+
+        .activity-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #c23934;
+            border-radius: 4px 0 0 4px;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .activity-subtitle {
+            font-size: 12px;
+            color: #706e6b;
+        }
+
+        .expandable-section {
+            margin-bottom: 16px;
+        }
+
+        .expandable-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .expandable-content {
+            padding-left: 16px;
+            margin-top: 8px;
+        }
+
+        .create-work-types-btn {
+            width: 100%;
+            background: #0176d3;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 12px;
+        }
+
+        .create-work-types-btn:hover {
+            background: #014486;
+        }
+
+        .sources-list {
+            font-size: 12px;
+            color: #706e6b;
+        }
+
+        .sources-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #dddbda;
+        }
+
+        .sources-item:last-child {
+            border-bottom: none;
+        }
+
+        .view-all-link {
+            color: #0176d3;
+            font-size: 12px;
+            cursor: pointer;
+            margin-top: 8px;
+            display: inline-block;
+        }
+
+        .view-all-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Loading animation */
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 12px 16px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #706e6b;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                opacity: 0.3;
+                transform: translateY(0);
+            }
+            30% {
+                opacity: 1;
+                transform: translateY(-8px);
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Work Types List Styling */
+        .plan-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .red-dot {
+            width: 8px;
+            height: 8px;
+            background: #c23934;
+            border-radius: 50%;
+        }
+
+        .plan-header h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #3e3e3c;
+        }
+
+        .plan-item {
+            margin-bottom: 12px;
+            border: 1px solid #dddbda;
+            border-radius: 4px;
+            background: white;
+        }
+
+        .plan-item-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: #3e3e3c;
+        }
+
+        .plan-item-header:hover {
+            background: #f3f3f3;
+        }
+
+        .expand-btn {
+            background: none;
+            border: none;
+            font-size: 12px;
+            color: #706e6b;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .expand-btn.expanded {
+            transform: rotate(180deg);
+        }
+
+        .plan-item-content {
+            padding: 0 12px 12px 12px;
+            display: none;
+        }
+
+        .plan-item-content.expanded {
+            display: block;
+        }
+
+        .work-type-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .work-type-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #dddbda;
+            font-size: 12px;
+        }
+
+        .work-type-item:last-child {
+            border-bottom: none;
+        }
+
+        .work-type-name {
+            font-weight: 600;
+            color: #3e3e3c;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .work-type-details {
+            color: #706e6b;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .work-type-detail {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Editable Work Types Styling */
+        .work-type-item {
+            padding: 12px;
+            border: 1px solid #dddbda;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            background: white;
+            transition: background 0.2s;
+        }
+
+        .work-type-item.edited {
+            background: #e8f4fd;
+            border-color: #0176d3;
+        }
+
+        .work-type-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .work-type-name-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-weight: 600;
+            font-size: 12px;
+            padding: 4px;
+            border-radius: 3px;
+            font-family: inherit;
+        }
+
+        .work-type-name-input:focus {
+            background: white;
+            border: 1px solid #0176d3;
+            outline: none;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 4px;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+
+        .delete-btn:hover {
+            opacity: 1;
+        }
+
+        .duration-input {
+            width: 40px;
+            border: none;
+            background: transparent;
+            font-size: 12px;
+            padding: 2px;
+            border-radius: 3px;
+            font-family: inherit;
+        }
+
+        .duration-input:focus {
+            background: white;
+            border: 1px solid #0176d3;
+            outline: none;
+        }
+
+        .add-work-type-btn {
+            width: 100%;
+            background: white;
+            color: #0176d3;
+            border: 1px dashed #0176d3;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background 0.2s;
+        }
+
+        .add-work-type-btn:hover {
+            background: #e8f4fd;
+        }
+
+        .save-changes-btn {
+            width: 100%;
+            background: #04844b;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .save-changes-btn.visible {
+            display: block;
+        }
+
+        .save-changes-btn:hover {
+            background: #026a3a;
+        }
+
+        /* Modal Styling */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.hidden {
+            display: none;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-content h3 {
+            margin-bottom: 12px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .modal-content p {
+            margin-bottom: 16px;
+            color: #706e6b;
+            font-size: 14px;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #dddbda;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+            margin-bottom: 12px;
+        }
+
+        .modal-content input:focus {
+            border-color: #0176d3;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(1, 118, 211, 0.1);
+        }
+
+        .modal select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #dddbda;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+            margin-bottom: 12px;
+        }
+
+        .modal label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #3e3e3c;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #0176d3;
+            border: 1px solid #dddbda;
+            padding: 10px 24px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #f3f3f3;
+        }
+
+        .chat-disabled-message {
+            text-align: center;
+            padding: 16px;
+            background: #f3f3f3;
+            color: #706e6b;
+            border-radius: 4px;
+            margin: 16px 24px;
+            font-size: 13px;
+        }
+
+        .message-text code {
+            background: #032d60;
+            color: #f3f3f3;
+            padding: 12px 16px;
+            border-radius: 4px;
+            display: block;
+            font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            margin: 8px 0;
+        }
+
+        /* Voice Controls */
+        .voice-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .voice-toggle-btn {
+            background: #f3f3f3;
+            border: 1px solid #dddbda;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .voice-toggle-btn:hover {
+            background: #e5e5e5;
+        }
+
+        .voice-toggle-btn.active {
+            background: #04844b;
+            color: white;
+            border-color: #04844b;
+        }
+
+        .voice-status {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(1, 118, 211, 0.95);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .voice-status-icon {
+            font-size: 24px;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        .voice-status-text {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        #voiceSelect {
+            padding: 6px 10px;
+            border: 1px solid #dddbda;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Left Sidebar -->
+        <div class="left-sidebar">
+            <div class="logo">
+                <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M11.5 5C8.5 5 6 7.5 6 10.5c0 1.8.9 3.4 2.3 4.4-.3.6-.5 1.3-.5 2 0 2.5 2 4.5 4.5 4.5.7 0 1.4-.2 2-.5 1 1.4 2.6 2.3 4.4 2.3 3 0 5.5-2.5 5.5-5.5 0-1.8-.9-3.4-2.3-4.4.3-.6.5-1.3.5-2 0-2.5-2-4.5-4.5-4.5-.7 0-1.4.2-2 .5C14.9 5.9 13.3 5 11.5 5z"/>
+                </svg>
+            </div>
+
+            <div class="setup-section">
+                <div class="section-header">Setup Progress</div>
+
+                <div class="setup-step">
+                    <div class="step-header">
+                        <span class="step-icon">▶</span>
+                        <span class="step-title">Sign-off to Start</span>
+                    </div>
+                </div>
+
+                <div class="setup-step">
+                    <div class="step-header active">
+                        <span class="step-icon">⚙</span>
+                        <span class="step-title">Test Drive Your Scheduling</span>
+                    </div>
+                    <div class="step-children">
+                        <div class="step-child">Let's Keep Going!</div>
+                        <div class="step-child completed">Define Your Services</div>
+                        <div class="step-child">Map Service Areas</div>
+                        <div class="step-child">Add Mobile Workforce</div>
+                        <div class="step-child">Add Dispatching Team</div>
+                        <div class="step-child">Go for a Test Drive!</div>
+                    </div>
+                </div>
+
+                <div class="setup-step">
+                    <div class="step-header">
+                        <span class="step-icon">📱</span>
+                        <span class="step-title">Test Drive Your Mobile App</span>
+                    </div>
+                </div>
+
+                <div class="setup-step">
+                    <div class="step-header">
+                        <span class="step-icon">🔍</span>
+                        <span class="step-title">Refine and Discover</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="content-header">
+                <div class="content-title">Define Your Services</div>
+                <div class="voice-controls">
+                    <button id="voiceModeToggle" class="voice-toggle-btn" title="Toggle Voice Mode">
+                        🎤 Voice Mode: OFF
+                    </button>
+                    <select id="voiceSelect" style="display: none;">
+                        <option value="">Default Voice</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="chat-container" id="chatContainer">
+                <!-- Messages will be added here dynamically -->
+            </div>
+
+            <div id="voiceStatus" class="voice-status" style="display: none;">
+                <div class="voice-status-icon">🎤</div>
+                <div class="voice-status-text">Listening...</div>
+            </div>
+
+            <div class="input-area">
+                <div class="input-wrapper">
+                    <input type="text" class="user-input" id="userInput" placeholder="Type your response...">
+                </div>
+                <button class="send-btn" id="sendBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="right-sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-title">Activity</div>
+            </div>
+
+            <div class="setup-plan-section">
+                <div class="plan-header">
+                    <span class="red-dot"></span>
+                    <h3>Setup Plan</h3>
+                </div>
+                <div class="plan-content">
+                    <div class="plan-item expandable">
+                        <div class="plan-item-header" id="workTypesHeader">
+                            <span id="workTypesLabel">⚡ Recommended Work Types (0)</span>
+                            <button class="expand-btn" id="expandBtn">▼</button>
+                        </div>
+                        <div class="plan-item-content" id="workTypesContent">
+                            <ul class="work-type-list" id="workTypesList">
+                                <!-- Work types will be populated here -->
+                            </ul>
+                            <button class="add-work-type-btn" id="addWorkTypeBtn">+ Add Work Type</button>
+                            <button class="save-changes-btn" id="saveChangesBtn">Save Changes</button>
+                            <button class="create-work-types-btn" id="createWorkTypesBtn">Create Work Types</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="expandable-section">
+                <div class="expandable-header">
+                    <span>▶ Sources</span>
+                </div>
+            </div>
+
+            <div class="expandable-section">
+                <div class="expandable-header">
+                    <span>▶ Documents</span>
+                </div>
+            </div>
+
+            <div class="expandable-section">
+                <div class="expandable-header">
+                    <span>▶ Salesforce Records</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Connect to Salesforce</h3>
+            <p>Select your Salesforce environment to authenticate and create work types:</p>
+
+            <label for="envTypeSelect">Environment Type:</label>
+            <select id="envTypeSelect">
+                <option value="production">Production</option>
+                <option value="sandbox">Sandbox</option>
+                <option value="custom">Custom Domain</option>
+            </select>
+
+            <div id="customUrlDiv" style="display: none; margin-top: 12px;">
+                <label for="customUrlInput">Custom Login URL:</label>
+                <input id="customUrlInput" placeholder="e.g., https://mydomain.my.salesforce.com" />
+            </div>
+
+            <div class="modal-actions">
+                <button id="cancelAuthBtn" class="btn-secondary">Cancel</button>
+                <button id="connectOrgBtn" class="btn-primary">Connect & Create Records</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Interview questions flow
+        // Industry-specific business model options
+        const industryBusinessModels = {
+            'healthcare': [
+                'Home health visits',
+                'Medical equipment service',
+                'Hospital-based clinical engineering',
+                'Durable medical equipment (DME) delivery',
+                'Telemedicine setup and support'
+            ],
+            'hvac': [
+                'Emergency repair (break-fix)',
+                'Preventive maintenance',
+                'New installation',
+                'Seasonal tune-ups',
+                'Commercial HVAC service'
+            ],
+            'utilities': [
+                'Outage response',
+                'New service connections',
+                'Meter reading and upgrades',
+                'Infrastructure inspection',
+                'Planned maintenance'
+            ],
+            'manufacturing': [
+                'Breakdown repair',
+                'Preventive maintenance',
+                'Predictive maintenance',
+                'Equipment installation and commissioning',
+                'Calibration and testing'
+            ],
+            'property': [
+                'General maintenance',
+                'Emergency response',
+                'Preventive inspections',
+                'Tenant improvement projects',
+                'Janitorial and grounds services'
+            ],
+            'technology': [
+                'Break-fix support',
+                'Installation and deployment',
+                'Scheduled maintenance',
+                'Network infrastructure',
+                'Smart hands (data center)'
+            ],
+            'consumer': [
+                'Appliance repair',
+                'Installation services',
+                'Smart home setup',
+                'Warranty service',
+                'Preventive maintenance'
+            ],
+            'default': [
+                'Break-fix (reactive repair)',
+                'Preventive maintenance (scheduled)',
+                'Installation and new construction',
+                'Project-based (multi-visit)',
+                'Inspection and compliance'
+            ]
+        };
+
+        const questions = [
+            {
+                id: 1,
+                text: "Let's get started! What industry vertical are you designing this Field Service solution for? (e.g., HVAC, Utilities, Healthcare, Manufacturing, Property Services, Technology, Consumer Services)",
+                key: "industry"
+            },
+            {
+                id: 2,
+                text: null,  // Will be dynamically generated based on industry
+                key: "businessModel",
+                dynamic: true
+            },
+            {
+                id: 3,
+                text: null,  // Will be dynamically generated based on industry
+                key: "complexity",
+                dynamic: true
+            },
+            {
+                id: 4,
+                text: "What's your geographic coverage? Local, regional, national, or global?",
+                key: "geographic"
+            },
+            {
+                id: 5,
+                text: null,  // Will be dynamically generated based on industry
+                key: "workforce",
+                dynamic: true
+            },
+            {
+                id: 6,
+                text: null,  // Will be dynamically generated based on industry
+                key: "homeBase",
+                dynamic: true
+            },
+            {
+                id: 7,
+                text: "What are your typical operating hours? Standard business hours (9-5), extended hours, or 24/7 operations?",
+                key: "hours"
+            },
+            {
+                id: 8,
+                text: null,  // Will be dynamically generated based on industry
+                key: "constraints",
+                dynamic: true
+            },
+            {
+                id: 9,
+                text: null,  // Will be dynamically generated based on industry
+                key: "goals",
+                dynamic: true
+            },
+            {
+                id: 10,
+                text: null,  // Will be dynamically generated based on industry
+                key: "edgeCases",
+                dynamic: true
+            }
+        ];
+
+        // State management
+        let currentQuestionIndex = 0;
+        let userResponses = {};
+        let isProcessing = false;
+        let conversationComplete = false;
+        let workTypesData = [];
+        let hasUnsavedChanges = false;
+
+        // Voice state management
+        let recognition = null;
+        let voiceModeEnabled = false;
+        let speechSynthesis = window.speechSynthesis;
+        let currentUtterance = null;
+
+        // DOM elements
+        const chatContainer = document.getElementById('chatContainer');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const createWorkTypesBtn = document.getElementById('createWorkTypesBtn');
+        const workTypesHeader = document.getElementById('workTypesHeader');
+        const expandBtn = document.getElementById('expandBtn');
+        const workTypesContent = document.getElementById('workTypesContent');
+        const addWorkTypeBtn = document.getElementById('addWorkTypeBtn');
+        const saveChangesBtn = document.getElementById('saveChangesBtn');
+        const authModal = document.getElementById('authModal');
+        const envTypeSelect = document.getElementById('envTypeSelect');
+        const customUrlDiv = document.getElementById('customUrlDiv');
+        const customUrlInput = document.getElementById('customUrlInput');
+        const cancelAuthBtn = document.getElementById('cancelAuthBtn');
+        const connectOrgBtn = document.getElementById('connectOrgBtn');
+
+        // Voice functions
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert('Speech recognition not supported in this browser. Try Chrome or Edge.');
+                return false;
+            }
+
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+
+            recognition.onstart = () => {
+                showVoiceStatus('Listening...');
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                userInput.value = transcript;
+                hideVoiceStatus();
+
+                // Auto-submit after short delay
+                setTimeout(() => {
+                    if (voiceModeEnabled && !isProcessing) {
+                        handleSend();
+                    }
+                }, 500);
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Speech recognition error:', event.error);
+                hideVoiceStatus();
+                if (event.error !== 'no-speech') {
+                    showVoiceStatus('Error: ' + event.error, 2000);
+                    setTimeout(() => {
+                        hideVoiceStatus();
+                    }, 2000);
+                }
+            };
+
+            recognition.onend = () => {
+                hideVoiceStatus();
+            };
+
+            return true;
+        }
+
+        function startListening() {
+            if (recognition && voiceModeEnabled && !isProcessing && !conversationComplete) {
+                try {
+                    recognition.start();
+                } catch (e) {
+                    console.error('Recognition start error:', e);
+                }
+            }
+        }
+
+        function speak(text, callback) {
+            if (!voiceModeEnabled) {
+                if (callback) callback();
+                return;
+            }
+
+            // Stop any current speech
+            speechSynthesis.cancel();
+
+            // Strip HTML tags for speech
+            const plainText = text.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ');
+
+            const utterance = new SpeechSynthesisUtterance(plainText);
+            const voiceSelect = document.getElementById('voiceSelect');
+            const selectedVoice = voiceSelect.value;
+
+            // Set voice if selected
+            if (selectedVoice) {
+                const voices = speechSynthesis.getVoices();
+                utterance.voice = voices.find(v => v.name === selectedVoice);
+            }
+
+            utterance.rate = 1.1; // Slightly faster
+            utterance.pitch = 1.0;
+
+            utterance.onend = () => {
+                currentUtterance = null;
+                if (callback) callback();
+
+                // Auto-start listening after question is read
+                if (voiceModeEnabled && !conversationComplete && !isProcessing) {
+                    setTimeout(() => {
+                        startListening();
+                    }, 500);
+                }
+            };
+
+            currentUtterance = utterance;
+            speechSynthesis.speak(utterance);
+        }
+
+        function stopSpeaking() {
+            speechSynthesis.cancel();
+            currentUtterance = null;
+        }
+
+        function toggleVoiceMode() {
+            voiceModeEnabled = !voiceModeEnabled;
+            const toggleBtn = document.getElementById('voiceModeToggle');
+            const voiceSelect = document.getElementById('voiceSelect');
+
+            if (voiceModeEnabled) {
+                toggleBtn.textContent = '🎤 Voice Mode: ON';
+                toggleBtn.classList.add('active');
+                voiceSelect.style.display = 'inline-block';
+
+                if (!initSpeechRecognition()) {
+                    voiceModeEnabled = false;
+                    toggleBtn.textContent = '🎤 Voice Mode: OFF';
+                    toggleBtn.classList.remove('active');
+                    return;
+                }
+
+                // If conversation started, start listening
+                if (currentQuestionIndex >= 0 && !conversationComplete) {
+                    setTimeout(() => startListening(), 500);
+                }
+            } else {
+                toggleBtn.textContent = '🎤 Voice Mode: OFF';
+                toggleBtn.classList.remove('active');
+                voiceSelect.style.display = 'none';
+                stopSpeaking();
+                if (recognition) {
+                    recognition.stop();
+                }
+            }
+        }
+
+        function populateVoices() {
+            const voiceSelect = document.getElementById('voiceSelect');
+            const voices = speechSynthesis.getVoices();
+
+            // Clear existing
+            voiceSelect.innerHTML = '<option value="">Default Voice</option>';
+
+            // Add English voices
+            voices
+                .filter(v => v.lang.startsWith('en'))
+                .forEach(voice => {
+                    const option = document.createElement('option');
+                    option.value = voice.name;
+                    option.textContent = `${voice.name} (${voice.lang})`;
+                    voiceSelect.appendChild(option);
+                });
+        }
+
+        function showVoiceStatus(text) {
+            const status = document.getElementById('voiceStatus');
+            const statusText = status.querySelector('.voice-status-text');
+            statusText.textContent = text;
+            status.style.display = 'flex';
+        }
+
+        function hideVoiceStatus() {
+            const status = document.getElementById('voiceStatus');
+            status.style.display = 'none';
+        }
+
+        // Initialize
+        function init() {
+            addBotMessage(questions[0].text);
+            userInput.addEventListener('keypress', handleKeyPress);
+            sendBtn.addEventListener('click', handleSend);
+            createWorkTypesBtn.addEventListener('click', handleCreateWorkTypes);
+            workTypesHeader.addEventListener('click', toggleWorkTypes);
+            addWorkTypeBtn.addEventListener('click', addNewWorkType);
+            saveChangesBtn.addEventListener('click', saveWorkTypeChanges);
+            cancelAuthBtn.addEventListener('click', closeAuthModal);
+            connectOrgBtn.addEventListener('click', connectAndCreate);
+            envTypeSelect.addEventListener('change', handleEnvTypeChange);
+
+            // Voice mode initialization
+            const voiceModeToggle = document.getElementById('voiceModeToggle');
+            voiceModeToggle.addEventListener('click', toggleVoiceMode);
+
+            // Populate voices (may load async in some browsers)
+            populateVoices();
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = populateVoices;
+            }
+
+            // Speak first question if voice mode enabled
+            if (voiceModeEnabled) {
+                speak(questions[0].text);
+            }
+        }
+
+        function handleEnvTypeChange() {
+            if (envTypeSelect.value === 'custom') {
+                customUrlDiv.style.display = 'block';
+            } else {
+                customUrlDiv.style.display = 'none';
+            }
+        }
+
+        function toggleWorkTypes() {
+            workTypesContent.classList.toggle('expanded');
+            expandBtn.classList.toggle('expanded');
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter' && !isProcessing && !conversationComplete) {
+                handleSend();
+            }
+        }
+
+        function getIndustryKey(industryText) {
+            const industry = industryText.toLowerCase();
+            if (industry.includes('healthcare') || industry.includes('medical') || industry.includes('health')) {
+                return 'healthcare';
+            } else if (industry.includes('hvac') || industry.includes('plumbing') || industry.includes('heating')) {
+                return 'hvac';
+            } else if (industry.includes('utilit') || industry.includes('electric') || industry.includes('gas') || industry.includes('water') || industry.includes('telecom')) {
+                return 'utilities';
+            } else if (industry.includes('manufact') || industry.includes('industrial')) {
+                return 'manufacturing';
+            } else if (industry.includes('property') || industry.includes('facilities') || industry.includes('building')) {
+                return 'property';
+            } else if (industry.includes('technology') || industry.includes('tech') || industry.includes('it')) {
+                return 'technology';
+            } else if (industry.includes('consumer') || industry.includes('appliance') || industry.includes('home service')) {
+                return 'consumer';
+            }
+            return 'default';
+        }
+
+        function getBusinessModelQuestion(industry) {
+            const industryKey = getIndustryKey(industry);
+            const models = industryBusinessModels[industryKey];
+            return `Great! What's the primary business model for your ${industry} operation? (e.g., ${models.slice(0, 3).join(', ')})`;
+        }
+
+        function getComplexityQuestion(industry) {
+            const industryKey = getIndustryKey(industry);
+            switch(industryKey) {
+                case 'healthcare':
+                    return "What's the typical care complexity? Simple visits (30-60 min), moderate care (1-2 hours), or complex multi-disciplinary care?";
+                case 'hvac':
+                    return "What's the service complexity level? Simple (1-2 hour jobs), moderate (half-day), or complex (multi-day projects)?";
+                case 'manufacturing':
+                    return "What's the equipment service complexity? Simple repairs (1-2 hours), moderate maintenance (half-day), or complex overhauls (multi-day)?";
+                case 'utilities':
+                    return "What's the service complexity level? Simple (1-2 hour jobs), moderate (half-day), or complex (multi-day infrastructure projects)?";
+                default:
+                    return "What's the service complexity level? Simple (1-2 hour jobs), moderate (half-day), or complex (multi-day projects)?";
+            }
+        }
+
+        function getWorkforceQuestion(industry) {
+            const industryKey = getIndustryKey(industry);
+            switch(industryKey) {
+                case 'healthcare':
+                    return "How is your clinical staff structured? Generalist nurses, specialized therapists (PT/OT/RT), or tiered care levels?";
+                case 'hvac':
+                    return "How is your workforce structured? Generalist technicians, specialists (HVAC vs plumbing), or tiered (junior/senior)?";
+                case 'utilities':
+                    return "How is your workforce structured? Crew-based teams, individual technicians, or mixed?";
+                case 'manufacturing':
+                    return "How is your workforce structured? Generalist service engineers, specialists by equipment type, or tiered (junior/senior)?";
+                default:
+                    return "How is your workforce structured? Generalist field workers, specialists, or tiered skill levels?";
+            }
+        }
+
+        function getHomeBaseQuestion(industry) {
+            const industryKey = getIndustryKey(industry);
+            switch(industryKey) {
+                case 'healthcare':
+                    return "What's your staffing model? Clinicians start/end at branch office, work from home, or start at first patient?";
+                case 'hvac':
+                    return "What's your home base model? Techs work from depot, from home, or start day on the road?";
+                case 'utilities':
+                    return "What's your home base model? Crews work from depot, from home, or start day on the road?";
+                default:
+                    return "What's your home base model? Workers start from central office, from home, or start day on the road?";
+            }
+        }
+
+        function getConstraintsQuestion(industry) {
+            const industryKey = getIndustryKey(industry);
+            switch(industryKey) {
+                case 'healthcare':
+                    return "Key scheduling constraints? (e.g., licensing requirements, patient continuity of care, infection control, credential verification)";
+                case 'hvac':
+                    return "Key scheduling constraints? (e.g., skill requirements, parts availability, SLAs, customer preferences)";
+                case 'utilities':
+                    return "Key scheduling constraints? (e.g., crew requirements, equipment availability, outage priorities, safety protocols)";
+                case 'manufacturing':
+                    return "Key scheduling constraints? (e.g., certification requirements, equipment availability, maintenance windows, safety protocols)";
+                default:
+                    return "Key scheduling constraints? (e.g., skill requirements, equipment dependencies, SLAs, customer preferences)";
+            }
+        }
+
+        function getGoalsQuestion(industry) {
+            const industryKey = getIndustryKey(industry);
+            switch(industryKey) {
+                case 'healthcare':
+                    return "Top 2-3 scheduling optimization goals? (e.g., minimize drive time, maintain patient-clinician continuity, meet visit windows, balance caseload)";
+                case 'hvac':
+                    return "Top 2-3 scheduling optimization goals? (e.g., minimize travel time, maximize utilization, meet SLAs, balance workload)";
+                case 'utilities':
+                    return "Top 2-3 scheduling optimization goals? (e.g., minimize response time, optimize crew utilization, prioritize critical infrastructure, balance territory coverage)";
+                case 'manufacturing':
+                    return "Top 2-3 scheduling optimization goals? (e.g., minimize downtime, optimize travel time, meet maintenance windows, balance workload)";
+                default:
+                    return "Top 2-3 scheduling optimization goals? (e.g., minimize travel time, maximize utilization, meet SLAs, balance workload)";
+            }
+        }
+
+        function getEdgeCasesQuestion(industry) {
+            const industryKey = getIndustryKey(industry);
+            switch(industryKey) {
+                case 'healthcare':
+                    return "Additional care delivery rules? (e.g., state licensing boundaries, HIPAA requirements, backup clinician protocols, on-call coverage)";
+                case 'hvac':
+                    return "Additional business rules? (e.g., union rules, safety protocols, permit requirements)";
+                case 'utilities':
+                    return "Additional business rules? (e.g., union rules, safety protocols, regulatory requirements, storm response protocols)";
+                case 'manufacturing':
+                    return "Additional business rules? (e.g., safety certifications, equipment lockout/tagout, regulatory compliance)";
+                default:
+                    return "Additional business rules? (e.g., union rules, safety protocols, permit requirements)";
+            }
+        }
+
+        function parseAnswerForMultipleQuestions(answer, currentQuestionKey) {
+            const extracted = {};
+            const answerLower = answer.toLowerCase();
+
+            // Extract industry context
+            if (currentQuestionKey === 'industry') {
+                // Check if business model is mentioned in industry answer
+                const businessModels = [
+                    'home health', 'medical equipment', 'break-fix', 'preventive',
+                    'installation', 'emergency', 'maintenance', 'inspection', 'repair',
+                    'routine care', 'scheduled', 'outage', 'new service', 'meter'
+                ];
+
+                businessModels.forEach(model => {
+                    if (answerLower.includes(model)) {
+                        extracted.businessModel = answer.match(new RegExp(model + '[^,.\n]*', 'i'))?.[0] || model;
+                    }
+                });
+
+                // Check if complexity is mentioned
+                if (answerLower.match(/simple|moderate|complex|multi-day|half-day|1-2 hour|short|long|quick/)) {
+                    extracted.complexity = answer.match(/(simple|moderate|complex|multi-day|half-day|1-2 hour[s]?|short|long|quick)[^,.\n]*/i)?.[0];
+                }
+
+                // Check if geography is mentioned
+                if (answerLower.match(/local|regional|national|global|state|multi-state/)) {
+                    extracted.geographic = answer.match(/(local|regional|national|global|state|multi-state)[^,.\n]*/i)?.[0];
+                }
+            }
+
+            // Extract workforce details from business model answer
+            if (currentQuestionKey === 'businessModel') {
+                if (answerLower.match(/generalist|specialist|tiered|junior|senior|nurse|therapist|technician|crew|team/)) {
+                    extracted.workforce = answer.match(/(generalist|specialist|tiered|junior|senior|nurse|therapist|technician|crew|team)[^,.\n]*/i)?.[0];
+                }
+            }
+
+            // Extract hours from any answer
+            if (answerLower.match(/24\/7|business hours|9-5|8-5|extended hours|weekends|on-call/)) {
+                extracted.hours = answer.match(/(24\/7|business hours|9-5|8-5|extended hours|weekends|on-call)[^,.\n]*/i)?.[0];
+            }
+
+            // Extract home base from any answer
+            if (answerLower.match(/from home|home-based|depot|office|branch|start from home|work from home/)) {
+                extracted.homeBase = answer.match(/(from home|home-based|depot|office|branch|start from home|work from home)[^,.\n]*/i)?.[0];
+            }
+
+            return extracted;
+        }
+
+        function getDynamicQuestion(questionKey) {
+            switch(questionKey) {
+                case 'businessModel':
+                    return getBusinessModelQuestion(userResponses.industry);
+                case 'complexity':
+                    return getComplexityQuestion(userResponses.industry);
+                case 'workforce':
+                    return getWorkforceQuestion(userResponses.industry);
+                case 'homeBase':
+                    return getHomeBaseQuestion(userResponses.industry);
+                case 'constraints':
+                    return getConstraintsQuestion(userResponses.industry);
+                case 'goals':
+                    return getGoalsQuestion(userResponses.industry);
+                case 'edgeCases':
+                    return getEdgeCasesQuestion(userResponses.industry);
+                default:
+                    return questions.find(q => q.key === questionKey)?.text;
+            }
+        }
+
+        function handleSend() {
+            const text = userInput.value.trim();
+            if (!text || isProcessing) return;
+
+            // If conversation is complete, show a message instead
+            if (conversationComplete) {
+                userInput.value = '';
+                addUserMessage(text);
+                setTimeout(() => {
+                    showTypingIndicator();
+                    setTimeout(() => {
+                        hideTypingIndicator();
+                        const completionMsg = "Interview complete! Review your work types in the Setup Plan panel and click 'Create Work Types' when ready.";
+                        addBotMessage(completionMsg);
+                        if (voiceModeEnabled) {
+                            speak(completionMsg);
+                        }
+                    }, 1000);
+                }, 300);
+                return;
+            }
+
+            isProcessing = true;
+            addUserMessage(text);
+
+            // Store response
+            const currentQuestion = questions[currentQuestionIndex];
+            userResponses[currentQuestion.key] = text;
+
+            // Parse for multi-question answers
+            const extractedInfo = parseAnswerForMultipleQuestions(text, currentQuestion.key);
+
+            // Pre-fill responses and mark questions to skip
+            Object.keys(extractedInfo).forEach(key => {
+                if (!userResponses[key]) {
+                    userResponses[key] = extractedInfo[key];
+                    const acknowledgment = `Great! I noticed you also mentioned: "${extractedInfo[key]}" - I'll use that for the ${key} question.`;
+                    setTimeout(() => {
+                        addBotMessage(acknowledgment);
+                        if (voiceModeEnabled) {
+                            speak(acknowledgment);
+                        }
+                    }, 800);
+                }
+            });
+
+            userInput.value = '';
+
+            // Show typing indicator
+            setTimeout(() => {
+                showTypingIndicator();
+
+                setTimeout(() => {
+                    hideTypingIndicator();
+
+                    // Find next unanswered question
+                    do {
+                        currentQuestionIndex++;
+                    } while (
+                        currentQuestionIndex < questions.length &&
+                        userResponses[questions[currentQuestionIndex].key]
+                    );
+
+                    if (currentQuestionIndex < questions.length) {
+                        const nextQuestion = questions[currentQuestionIndex];
+                        let questionText = nextQuestion.text;
+
+                        if (nextQuestion.dynamic) {
+                            // Generate dynamic question text
+                            questionText = getDynamicQuestion(nextQuestion.key);
+                        }
+
+                        addBotMessage(questionText);
+                        isProcessing = false;
+
+                        // Speak the question if voice mode is on
+                        if (voiceModeEnabled) {
+                            speak(questionText);
+                        }
+                    } else {
+                        showFinalResults();
+                        isProcessing = false;
+                    }
+                }, 1500);
+            }, 300);
+        }
+
+        function addBotMessage(text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            messageDiv.innerHTML = `
+                <div class="avatar bot-avatar">🤖</div>
+                <div class="message-content">
+                    <div class="message-text">${text}</div>
+                </div>
+            `;
+            chatContainer.appendChild(messageDiv);
+            scrollToBottom();
+
+            // Speak the message if voice mode is on
+            // Note: This will be called for messages added during init or other flows
+            // The main conversation flow also explicitly calls speak() for questions
+        }
+
+        function addUserMessage(text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user';
+            messageDiv.innerHTML = `
+                <div class="avatar user-avatar">U</div>
+                <div class="message-content">
+                    <div class="message-text">${text}</div>
+                </div>
+            `;
+            chatContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function showTypingIndicator() {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            messageDiv.id = 'typingIndicator';
+            messageDiv.innerHTML = `
+                <div class="avatar bot-avatar">🤖</div>
+                <div class="message-content">
+                    <div class="typing-indicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            chatContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function hideTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        function showFinalResults() {
+            // Generate work types based on responses
+            workTypesData = generateWorkTypes();
+
+            // Populate the right sidebar with work types
+            populateWorkTypesSidebar(workTypesData);
+
+            const summaryText = `Source files reviewed. The details I found in your source files gave us a strong place to start. I've created ${workTypesData.length} recommended work types based on your ${userResponses.industry} business. Check the Setup Plan on the right to review and edit them.`;
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            messageDiv.innerHTML = `
+                <div class="avatar bot-avatar">🤖</div>
+                <div class="message-content">
+                    <div class="message-text">
+                        <strong>Source files reviewed ✓</strong>
+                        <br><br>
+                        The details I found in your source files gave us a strong place to start.
+                        <br><br>
+                        I've created ${workTypesData.length} recommended work types based on your ${userResponses.industry} business. Check the Setup Plan on the right to review and edit them.
+                        <br><br>
+                        <span class="sources-badge">
+                            <span>✓</span> Sources
+                        </span>
+                    </div>
+                </div>
+            `;
+            chatContainer.appendChild(messageDiv);
+            scrollToBottom();
+
+            // Speak the summary if voice mode is on
+            if (voiceModeEnabled) {
+                speak(summaryText);
+            }
+
+            // Mark conversation as complete
+            conversationComplete = true;
+
+            // Show completion message in input area
+            const inputArea = document.querySelector('.input-area');
+            const completionMessage = document.createElement('div');
+            completionMessage.className = 'chat-disabled-message';
+            completionMessage.textContent = 'Interview complete! Review your work types in the Setup Plan panel and click "Create Work Types" when ready.';
+            inputArea.parentNode.insertBefore(completionMessage, inputArea);
+            inputArea.style.display = 'none';
+        }
+
+        function populateWorkTypesSidebar(workTypes) {
+            const workTypesLabel = document.getElementById('workTypesLabel');
+            const workTypesList = document.getElementById('workTypesList');
+
+            // Update the count badge
+            workTypesLabel.textContent = `⚡ Recommended Work Types (${workTypes.length})`;
+
+            // Clear existing list
+            workTypesList.innerHTML = '';
+
+            // Add work types to the list
+            workTypes.forEach((wt, index) => {
+                const div = document.createElement('div');
+                div.className = 'work-type-item';
+                div.dataset.index = index;
+                div.innerHTML = `
+                    <div class="work-type-header">
+                        <input class="work-type-name-input" value="${wt.workType}" data-index="${index}" data-field="workType" />
+                        <button class="delete-btn" data-index="${index}">❌</button>
+                    </div>
+                    <div class="work-type-details">
+                        <span class="work-type-detail">📋 ${wt.service}</span>
+                        <span class="work-type-detail">⚙️ ${wt.skills}</span>
+                        <span class="work-type-detail">⏱️ <input class="duration-input" value="${wt.duration}" data-index="${index}" data-field="duration" /> min</span>
+                    </div>
+                `;
+                workTypesList.appendChild(div);
+            });
+
+            // Add event listeners for edits and deletes
+            document.querySelectorAll('.work-type-name-input, .duration-input').forEach(input => {
+                input.addEventListener('input', handleWorkTypeEdit);
+            });
+
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', handleWorkTypeDelete);
+            });
+
+            // Auto-expand the section
+            workTypesContent.classList.add('expanded');
+            expandBtn.classList.add('expanded');
+        }
+
+        function generateWorkTypes() {
+            const industry = userResponses.industry || 'General';
+            const businessModel = userResponses.businessModel || 'Service';
+            const complexity = userResponses.complexity || 'moderate';
+            const industryKey = getIndustryKey(industry);
+
+            // Generate contextual work types based on responses
+            const workTypes = [];
+
+            switch(industryKey) {
+                case 'healthcare':
+                    workTypes.push(
+                        { service: 'Initial Assessment', workType: 'Skilled Nursing Visit', skills: 'RN, Assessment', duration: '60' },
+                        { service: 'Routine Care', workType: 'Physical Therapy', skills: 'PT License', duration: '45' },
+                        { service: 'Routine Care', workType: 'Occupational Therapy', skills: 'OT License', duration: '45' },
+                        { service: 'Respiratory Care', workType: 'Respiratory Therapy', skills: 'RT Certification', duration: '30' },
+                        { service: 'Personal Care', workType: 'Home Health Aide Visit', skills: 'HHA Certification', duration: '60' },
+                        { service: 'Wound Care', workType: 'Wound Management', skills: 'RN, Wound Care', duration: '45' },
+                        { service: 'Complex Care', workType: 'Multi-Disciplinary Visit', skills: 'RN, PT/OT', duration: '90' },
+                        { service: 'Follow-up', workType: 'Telehealth Visit', skills: 'RN, Telehealth', duration: '30' }
+                    );
+                    break;
+                case 'hvac':
+                    workTypes.push(
+                        { service: 'Emergency Service', workType: 'HVAC Emergency Repair', skills: 'HVAC Tech, EPA Cert', duration: '120' },
+                        { service: 'Preventive Maintenance', workType: 'HVAC System Tune-Up', skills: 'HVAC Technician', duration: '90' },
+                        { service: 'Installation', workType: 'New HVAC Install', skills: 'HVAC Tech, Install Cert', duration: '480' },
+                        { service: 'Installation', workType: 'Thermostat Install', skills: 'HVAC Technician', duration: '60' },
+                        { service: 'Seasonal Service', workType: 'AC Pre-Season Check', skills: 'HVAC Technician', duration: '60' },
+                        { service: 'Seasonal Service', workType: 'Furnace Pre-Season Check', skills: 'HVAC Technician', duration: '60' },
+                        { service: 'Commercial Service', workType: 'Rooftop Unit Service', skills: 'Commercial HVAC', duration: '180' },
+                        { service: 'Repair', workType: 'Refrigerant Leak Repair', skills: 'HVAC Tech, EPA Cert', duration: '150' }
+                    );
+                    break;
+                case 'utilities':
+                    workTypes.push(
+                        { service: 'Emergency Response', workType: 'Power Outage Repair', skills: 'Lineman, Safety', duration: '240' },
+                        { service: 'New Connection', workType: 'New Service Install', skills: 'Electrician', duration: '180' },
+                        { service: 'Meter Service', workType: 'Smart Meter Upgrade', skills: 'Meter Tech', duration: '45' },
+                        { service: 'Meter Service', workType: 'Meter Reading', skills: 'Meter Reader', duration: '15' },
+                        { service: 'Infrastructure', workType: 'Pole Inspection', skills: 'Line Inspector', duration: '90' },
+                        { service: 'Infrastructure', workType: 'Transformer Maintenance', skills: 'Lineman, Electrical', duration: '180' },
+                        { service: 'Planned Work', workType: 'Scheduled Maintenance', skills: 'Lineman', duration: '240' },
+                        { service: 'Gas Service', workType: 'Gas Leak Investigation', skills: 'Gas Technician', duration: '120' }
+                    );
+                    break;
+                case 'manufacturing':
+                    workTypes.push(
+                        { service: 'Emergency Repair', workType: 'Equipment Breakdown', skills: 'Sr. Service Engineer', duration: '240' },
+                        { service: 'Preventive Maint', workType: 'Scheduled PM', skills: 'Service Engineer', duration: '120' },
+                        { service: 'Predictive Maint', workType: 'Condition Monitoring', skills: 'Service Engineer', duration: '90' },
+                        { service: 'Installation', workType: 'Equipment Install', skills: 'Sr. Engineer, Install', duration: '480' },
+                        { service: 'Commissioning', workType: 'System Commissioning', skills: 'Sr. Engineer, Controls', duration: '360' },
+                        { service: 'Calibration', workType: 'Precision Calibration', skills: 'Calibration Tech', duration: '120' },
+                        { service: 'Testing', workType: 'Performance Testing', skills: 'Service Engineer', duration: '180' },
+                        { service: 'Inspection', workType: 'Safety Inspection', skills: 'Safety Inspector', duration: '90' }
+                    );
+                    break;
+                case 'property':
+                    workTypes.push(
+                        { service: 'Emergency', workType: 'Emergency Maintenance', skills: 'General Maintenance', duration: '120' },
+                        { service: 'Routine Maintenance', workType: 'HVAC Filter Change', skills: 'Maintenance Tech', duration: '30' },
+                        { service: 'Inspection', workType: 'Property Inspection', skills: 'Inspector', duration: '90' },
+                        { service: 'Plumbing', workType: 'Plumbing Repair', skills: 'Licensed Plumber', duration: '120' },
+                        { service: 'Electrical', workType: 'Electrical Repair', skills: 'Licensed Electrician', duration: '120' },
+                        { service: 'Tenant Service', workType: 'Unit Turnover', skills: 'Maintenance Tech', duration: '240' },
+                        { service: 'Grounds', workType: 'Landscaping Service', skills: 'Groundskeeper', duration: '180' },
+                        { service: 'Janitorial', workType: 'Common Area Cleaning', skills: 'Janitorial', duration: '120' }
+                    );
+                    break;
+                default:
+                    workTypes.push(
+                        { service: 'Emergency Service', workType: 'Emergency Repair', skills: 'Senior Technician', duration: '120' },
+                        { service: 'Preventive Maint', workType: 'Scheduled Maintenance', skills: 'Technician', duration: '90' },
+                        { service: 'Installation', workType: 'New Installation', skills: 'Install Technician', duration: '240' },
+                        { service: 'Inspection', workType: 'Safety Inspection', skills: 'Inspector', duration: '60' },
+                        { service: 'Routine Service', workType: 'Standard Service Call', skills: 'Technician', duration: '90' },
+                        { service: 'Project Work', workType: 'Multi-Day Project', skills: 'Project Tech', duration: '480' }
+                    );
+            }
+
+            return workTypes;
+        }
+
+        function handleWorkTypeEdit(e) {
+            const index = e.target.dataset.index;
+            const field = e.target.dataset.field;
+            const value = e.target.value;
+
+            // Update the data
+            workTypesData[index][field] = value;
+
+            // Mark as edited
+            const item = e.target.closest('.work-type-item');
+            item.classList.add('edited');
+
+            // Show save button
+            hasUnsavedChanges = true;
+            saveChangesBtn.classList.add('visible');
+        }
+
+        function handleWorkTypeDelete(e) {
+            const index = parseInt(e.target.dataset.index);
+
+            // Remove from data
+            workTypesData.splice(index, 1);
+
+            // Re-render the list
+            populateWorkTypesSidebar(workTypesData);
+
+            // Show save button
+            hasUnsavedChanges = true;
+            saveChangesBtn.classList.add('visible');
+        }
+
+        function addNewWorkType() {
+            // Add a new empty work type
+            const newWorkType = {
+                service: 'New Service',
+                workType: 'New Work Type',
+                skills: 'Required Skills',
+                duration: '60'
+            };
+
+            workTypesData.push(newWorkType);
+
+            // Re-render the list
+            populateWorkTypesSidebar(workTypesData);
+
+            // Show save button
+            hasUnsavedChanges = true;
+            saveChangesBtn.classList.add('visible');
+
+            // Focus on the new work type name input
+            setTimeout(() => {
+                const inputs = document.querySelectorAll('.work-type-name-input');
+                if (inputs.length > 0) {
+                    inputs[inputs.length - 1].focus();
+                    inputs[inputs.length - 1].select();
+                }
+            }, 100);
+        }
+
+        function saveWorkTypeChanges() {
+            // Remove edited styling
+            document.querySelectorAll('.work-type-item.edited').forEach(item => {
+                item.classList.remove('edited');
+            });
+
+            // Hide save button
+            hasUnsavedChanges = false;
+            saveChangesBtn.classList.remove('visible');
+
+            // Show confirmation in chat
+            const confirmationMsg = `Changes saved! Your work types have been updated. You now have ${workTypesData.length} work types ready to create.`;
+            addBotMessage(`✓ ${confirmationMsg}`);
+            if (voiceModeEnabled) {
+                speak(confirmationMsg);
+            }
+        }
+
+        function handleCreateWorkTypes() {
+            // Show auth modal
+            authModal.classList.remove('hidden');
+            envTypeSelect.focus();
+        }
+
+        function closeAuthModal() {
+            authModal.classList.add('hidden');
+            envTypeSelect.value = 'production';
+            customUrlInput.value = '';
+            customUrlDiv.style.display = 'none';
+        }
+
+        async function connectAndCreate() {
+            const envType = envTypeSelect.value;
+            const customUrl = customUrlInput.value.trim();
+
+            // Determine instance URL
+            let instanceUrl = '';
+            if (envType === 'sandbox') {
+                instanceUrl = 'https://test.salesforce.com';
+            } else if (envType === 'custom') {
+                if (!customUrl) {
+                    alert('Please enter a custom login URL');
+                    return;
+                }
+                instanceUrl = customUrl;
+            }
+            // else production uses default (no instanceUrl needed)
+
+            // Close modal
+            closeAuthModal();
+
+            try {
+                // Step 1: Check if already authenticated
+                addBotMessage('Checking authentication status...');
+                showTypingIndicator();
+
+                const statusRes = await fetch('http://localhost:3000/api/auth-status', {
+                    credentials: 'include'
+                });
+                const statusData = await statusRes.json();
+
+                hideTypingIndicator();
+
+                if (!statusData.authenticated) {
+                    // Need to authenticate via OAuth
+                    const envLabel = envType === 'sandbox' ? 'Sandbox' : envType === 'custom' ? 'Custom' : 'Production';
+                    addBotMessage(`🔐 Opening Salesforce ${envLabel} login...`);
+                    addBotMessage('⏳ Please log in and authorize access in the popup window...');
+
+                    // Initiate OAuth flow
+                    const authRes = await fetch('http://localhost:3000/api/initiate-auth', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'include',
+                        body: JSON.stringify({ instanceUrl })
+                    });
+                    const authData = await authRes.json();
+
+                    // Open OAuth window
+                    const authWindow = window.open(
+                        authData.authUrl,
+                        'Salesforce OAuth',
+                        'width=600,height=700,left=200,top=100'
+                    );
+
+                    if (!authWindow) {
+                        addBotMessage('❌ Failed to open authentication window. Please allow popups for this site.');
+                        return;
+                    }
+
+                    // Wait for auth completion
+                    await new Promise((resolve, reject) => {
+                        const timeout = setTimeout(() => {
+                            reject(new Error('Authentication timeout'));
+                        }, 300000); // 5 minute timeout
+
+                        window.addEventListener('message', function handler(event) {
+                            if (event.data.type === 'auth-success') {
+                                clearTimeout(timeout);
+                                window.removeEventListener('message', handler);
+                                resolve();
+                            }
+                        });
+
+                        // Check if window was closed manually
+                        const checkClosed = setInterval(() => {
+                            if (authWindow.closed) {
+                                clearInterval(checkClosed);
+                                clearTimeout(timeout);
+                                reject(new Error('Authentication window closed'));
+                            }
+                        }, 1000);
+                    });
+
+                    addBotMessage('✅ Successfully authenticated to Salesforce!');
+                } else {
+                    addBotMessage('✅ Already authenticated to ' + statusData.instanceUrl);
+                }
+
+                // Step 2: Create work types
+                addBotMessage(`Creating ${workTypesData.length} work types...`);
+                showTypingIndicator();
+
+                const createRes = await fetch('http://localhost:3000/api/create-worktypes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ workTypes: workTypesData })
+                });
+
+                if (createRes.status === 401) {
+                    hideTypingIndicator();
+                    addBotMessage('❌ Authentication expired. Please try again.');
+                    return;
+                }
+
+                const createData = await createRes.json();
+
+                hideTypingIndicator();
+
+                const successCount = createData.results.filter(r => r.success).length;
+                const failCount = createData.results.filter(r => !r.success).length;
+
+                let summaryHtml = `✅ Successfully created ${successCount} work types!<br><br>`;
+
+                createData.results.forEach(r => {
+                    if (r.success) {
+                        summaryHtml += `✓ ${r.name} (ID: ${r.id})<br>`;
+                    } else {
+                        summaryHtml += `✗ ${r.name} - ${r.error}<br>`;
+                    }
+                });
+
+                if (failCount > 0) {
+                    summaryHtml += `<br>⚠️ ${failCount} work types failed. Common issues:<br>`;
+                    summaryHtml += `- Field Service may not be enabled in your org<br>`;
+                    summaryHtml += `- Work Type with the same name may already exist<br>`;
+                    summaryHtml += `- User may not have permission to create Work Types`;
+                }
+
+                addBotMessage(summaryHtml);
+
+            } catch (error) {
+                hideTypingIndicator();
+                console.error('Connection error:', error);
+
+                if (error.message === 'Authentication window closed') {
+                    addBotMessage('❌ Authentication was cancelled or the window was closed.');
+                } else if (error.message === 'Authentication timeout') {
+                    addBotMessage('❌ Authentication timed out. Please try again.');
+                } else {
+                    addBotMessage(`❌ Error: Could not connect to server. Make sure the server is running:<br><br><code>npm install<br>node fs-data-designer-server.js</code>`);
+                }
+            }
+        }
+
+        function scrollToBottom() {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Initialize the app
+        init();
+    </script>
+</body>
+</html>
